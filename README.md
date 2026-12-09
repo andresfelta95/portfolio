@@ -1,7 +1,7 @@
 # Portfolio — paisbru.com
 
-Personal portfolio for Andrés Tangarife. Built with Next.js 14 (app router),
-TypeScript and Tailwind. Self-hosted on a Docker stack behind Cloudflare Tunnel.
+Personal portfolio for Andrés Tangarife. Built with Next.js 16 (app router),
+React 19, TypeScript and Tailwind. Self-hosted on a Docker stack behind Cloudflare Tunnel.
 
 Design language: **pixel-art cyberpunk circuit board**. Deep-navy substrate,
 neon cyan signal / magenta counter-signal / phosphor-green "live", copper traces
@@ -9,7 +9,7 @@ routed at 45° with data pulses running along them, and hand-drawn 16×16 sprite
 
 ## Stack
 
-- **Next.js 14** (app router, server components throughout)
+- **Next.js 16** + **React 19** (app router, server components throughout)
 - **TypeScript** strict
 - **Tailwind CSS** + custom CSS variables
 - **lucide-react** for the few line icons (links, locks)
@@ -51,11 +51,17 @@ To add a sprite: add a grid to `SPRITES` in `sprites.ts` and render it with
 - **Projects** — filterable grid with category sprites and status LEDs
 - **Contact**
 
-## Status (2026-09-27)
+## Status (2026-12-08)
 
-✅ **Live and stable.** 13 projects: Workbench, Libro and Grove Guide added in
-this pass; FIFA Tracker, MakeTabs, AMD Tracker and the infrastructure entry
-refreshed to their current state.
+✅ **Live and stable.** 15 projects. This pass:
+
+- **Security:** upgraded Next.js 14 → 16 and React 18 → 19 (Next 14 is end-of-life and
+  had critical advisories); `npm audit` is clean. Docker images moved to Node 22.
+  Linting is now ESLint 9 flat config (`eslint.config.mjs`; `next lint` no longer exists).
+- **New:** the CM4 handheld console and Return Path (the electronics game).
+- **Refreshed:** Retro Creator, the beat-'em-up (now a playable prototype), the AMD
+  tracker (accounts, email/Telegram alerts, motherboards) and the infra entry.
+- Older coursework (`earlier: true`) is listed in a compact archive row under the grid.
 
 **Libro is listed without a link on purpose.** It holds household financial data
 and sits behind Cloudflare Access; the card shows a lock and the reason instead
@@ -108,4 +114,5 @@ docker compose -f /home/server_pc/docker/compose/portfolio.yml up -d --build
 hero counters and the endpoint list in the Live section are both derived from
 it. Add an entry there and it shows up in the grid and the category filters.
 Categories: `hardware | mobile | web | infra | desktop | game`. Set `privateNote`
-instead of `live` for anything that must not be linked publicly.
+instead of `live` for anything that must not be linked publicly, and `earlier: true`
+to move old coursework into the archive row.
