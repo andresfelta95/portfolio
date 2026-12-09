@@ -146,14 +146,15 @@ function Card({ project }: { project: Project }) {
   );
 }
 
-const TOTAL = projects.filter((p) => !p.featured).length;
+const TOTAL = projects.filter((p) => !p.featured && !p.earlier).length;
 
 export default function ProjectsGrid() {
   const [active, setActive] = useState<ProjectCategory | "all">("all");
 
-  const visible = projects.filter(
-    (p) => !p.featured && (active === "all" || p.categories.includes(active))
-  );
+  const matches = (p: Project) =>
+    !p.featured && (active === "all" || p.categories.includes(active));
+  const visible = projects.filter((p) => matches(p) && !p.earlier);
+  const earlier = projects.filter((p) => matches(p) && p.earlier);
 
   return (
     <section id="projects" className="py-20 sm:py-24 px-5 sm:px-6 border-t border-line">
@@ -197,6 +198,30 @@ export default function ProjectsGrid() {
             <Card key={project.id} project={project} />
           ))}
         </div>
+
+        {earlier.length > 0 && (
+          <div className="mt-8 pt-4 border-t border-line text-xs">
+            <p className="text-muted mb-3">
+              <span className="text-cyan">$</span> ls archive/ <span className="opacity-70"># earlier coursework</span>
+            </p>
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {earlier.map((p) => (
+                <li key={p.id}>
+                  <a
+                    href={p.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={p.description}
+                    className="flex items-center gap-1.5 text-muted hover:text-txt transition-colors"
+                  >
+                    <Github size={12} /> {p.title}
+                    <span className="opacity-60">· {p.tech.slice(0, 2).join(", ")}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </section>
   );

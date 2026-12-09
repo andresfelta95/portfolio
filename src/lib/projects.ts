@@ -16,6 +16,8 @@ export interface Project {
   status?: "live" | "in-dev" | "pre-production";
   /** Shown instead of a link when the app is deliberately not public. */
   privateNote?: string;
+  /** Older coursework: listed compactly under the grid instead of as a card. */
+  earlier?: boolean;
 }
 
 export const projects: Project[] = [
@@ -30,6 +32,26 @@ export const projects: Project[] = [
     github: "https://github.com/andresfelta95/Point-Detector",
     githubAlt: "https://github.com/andresfelta95/InteractiveDartBoard_MobileApp",
     status: "live",
+  },
+  {
+    id: "handheld-console",
+    title: "Handheld Emulation Console — CM4 Carrier Board",
+    description:
+      "A landscape handheld for Game Boy, GBA and PS1 built around a custom Raspberry Pi CM4 Lite carrier PCB designed in KiCad 10. An RP2040 co-processor scans the buttons and dual analog sticks and presents a standard USB HID gamepad, so Linux needs no custom driver. Power path is USB-C into a BQ25895 charger feeding two parallel Li-Po cells, each with its own NTC (one read by the charger, one through an ADS1115), a TPS61088-class 5 V boost for the CM4 and a MAX17048 fuel gauge; audio is I²S into a MAX98357A. Board, firmware and the parametric build123d case are three workstreams bound by one interface-control document with owned sections, plus a power budget, bring-up checklist, cost estimate and JLCPCB assembly flow. Runs Batocera on a 4.3\" DSI display.",
+    categories: ["hardware"],
+    featured: false,
+    tech: ["KiCad 10", "Raspberry Pi CM4", "RP2040", "BQ25895", "MAX17048", "I²S Audio", "Device Tree", "build123d", "Batocera"],
+    status: "in-dev",
+  },
+  {
+    id: "return-path",
+    title: "Return Path — A Game That Teaches Real Electronics",
+    description:
+      "Top-down survival-crafting game in Godot 4 where you're trapped inside a thrown-away device and climb out by building real circuits: copper traces are roads, capacitors are skyscrapers, and unpowered regions stay dark until you bring them online. Small circuits are simulated with ngspice on a breadboard bench while the world runs on a DC grid, so an LED without a resistor really does pop. Circuits graduate from loose wires to breadboards to PCBs you lay out yourself and craft into gadgets. The vertical slice — mining and crafting, world circuits, the breadboard bench, the layout bench, grounding against Static Mites and a boss called The Short — is built and heading into playtests. Fun first, maths only for those who go looking.",
+    categories: ["game", "hardware"],
+    featured: false,
+    tech: ["Godot 4", "GDScript", "ngspice", "Circuit Simulation", "Pixel Art", "Retro Creator"],
+    status: "in-dev",
   },
   {
     id: "workbench",
@@ -80,10 +102,10 @@ export const projects: Project[] = [
     id: "retro-creator",
     title: "Retro Creator",
     description:
-      "Desktop AI sidekick for pixel-art workflows. Electron app with tools backed by Claude (palette gen, sprite critique with vision, tileset planner with autotiling rules, animation brief, concept generator) plus per-project reference libraries and a re-runnable call history. Self-hosted ComfyUI container runs SDXL Turbo + a pixel-art LoRA on a local GPU, with img2img reference for character consistency. API keys encrypted with safeStorage (AES-GCM fallback for headless environments).",
+      "Desktop companion for LibreSprite / Aseprite that does the thinking work around the drawing. Claude-backed tools design palettes, critique sprites with vision, plan tilesets with 16-tile wang / 47-tile blob autotiling specs, and write frame-by-frame animation briefs. A local ComfyUI pipeline on an AMD GPU (ROCm) handles concept art, key-pose sets and a drag-the-skeleton Pose Editor (OpenPose ControlNet + IPAdapter keep the character's identity), style transfer, Claude-planned in-between frames, trained style LoRAs and seamless tiles; the Pixel Refinery cleans output into crisp, palette-locked pixel art. Exports real .aseprite files with tagged frames, Tiled .tsx and Godot 4 SpriteFrames bundles. It produced every sprite in the beat-'em-up below. The API key never leaves Electron's main process.",
     categories: ["desktop", "infra"],
     featured: false,
-    tech: ["Electron", "React", "TypeScript", "Vite", "Anthropic SDK", "ComfyUI", "SDXL Turbo", "sharp", "Tailwind"],
+    tech: ["Electron", "React", "TypeScript", "Anthropic SDK", "ComfyUI", "SDXL", "ControlNet", "IPAdapter", "LoRA Training", "ROCm", "sharp"],
     github: "https://github.com/andresfelta95/retro-creator",
     status: "in-dev",
   },
@@ -99,24 +121,24 @@ export const projects: Project[] = [
   },
   {
     id: "greenday-game",
-    title: "GREEN DAY: Boulevard of Broken Pixels",
+    title: "Boulevard of Broken Pixels",
     description:
-      "16-bit side-scrolling tribute platformer in Godot 4. Each level is a Green Day song with chiptune backing generated live by MakeTabs. Art direction: Scott Pilgrim-inspired pixel art. Game design document complete, asset pipeline being built in Retro Creator.",
+      "Non-commercial 16-bit side-scrolling beat-'em-up in Godot 4 with a punk-rock cast, where every level is a song. Playable prototype: two full levels with enemy waves, pickups, a boss and progress-gated level select, three unlockable band characters, and combo, charge and stage-dive attacks. There are no audio files — the chiptune arrangements come out of MakeTabs as note data and play on a live in-engine synth ported from MakeTabs' browser player, drums included. Every sprite, portrait and background was redrawn in a detail pass through Retro Creator's pipeline. A headless bot and GDScript unit tests keep levels beatable.",
     categories: ["game"],
     featured: false,
-    tech: ["Godot 4", "GDScript", "Pixel Art", "Aseprite", "MakeTabs"],
+    tech: ["Godot 4", "GDScript", "Pixel Art", "Audio Synthesis", "MakeTabs", "Retro Creator", "Headless Testing"],
     github: "https://github.com/andresfelta95/greenday-game",
     image: "/pixel/greenday-stage.jpg",
-    status: "pre-production",
+    status: "in-dev",
   },
   {
     id: "amd-tracker",
     title: "AMD Price Tracker CA",
     description:
-      "Tracks Canadian CAD prices on AMD CPUs and GPUs across retailers — Newegg and Canada Computers via axios/cheerio, and Amazon.ca through a Playwright stealth microservice. Full price history in PostgreSQL, interactive charts, GPU AIB variants and a price-alert system, refreshed on a schedule. Presented as a silicon telemetry console.",
+      "Tracks Canadian CAD prices on AMD CPUs, GPUs and AM4 / AM5 motherboards across retailers — Newegg and Canada Computers via axios/cheerio, Amazon.ca through a Playwright stealth microservice with a vision fallback for pages the parsers can't read, and exact-model matching rules so similar SKUs never share a price. Full price history in PostgreSQL with interactive charts and GPU AIB variants. User accounts with email verification drive price alerts that actually fire: after every scheduled scrape, the cheapest fresh, in-stock price is checked against each target and delivered by email or Telegram, at most once a day, with failed deliveries retried. Retired parts get a Discontinued badge instead of a stale price. Presented as a silicon telemetry console.",
     categories: ["web", "infra"],
     featured: false,
-    tech: ["Next.js 14", "TypeScript", "PostgreSQL", "Docker", "Playwright", "Web Scraping", "Tailwind CSS"],
+    tech: ["Next.js", "TypeScript", "PostgreSQL", "Docker", "Playwright", "Web Scraping", "Telegram Bot API", "Resend", "Tailwind CSS"],
     github: "https://github.com/andresfelta95/amd-price-tracker",
     live: "https://amd.paisbru.com",
     status: "live",
@@ -140,6 +162,7 @@ export const projects: Project[] = [
     featured: false,
     tech: ["React Native", "JavaScript", "PokéAPI", "Expo"],
     github: "https://github.com/andresfelta95/MyPokeDex",
+    earlier: true,
   },
   {
     id: "shop-admin",
@@ -150,12 +173,13 @@ export const projects: Project[] = [
     featured: false,
     tech: ["Next.js", "Tailwind CSS", "JavaScript"],
     github: "https://github.com/andresfelta95/Next-App-Shop-Admin",
+    earlier: true,
   },
   {
     id: "server-infra",
     title: "Personal Server Infrastructure",
     description:
-      "Full self-hosted stack on WSL2/Docker running 24/7 behind paisbru.com: nginx, PostgreSQL, MongoDB, MySQL, Redis, a Cloudflare Tunnel with no open host ports, Cloudflare Access on anything private, Uptime Kuma monitoring, Portainer and Adminer. Nineteen containers serving this portfolio, Workbench, MakeTabs, the AMD tracker, FIFA Tracker and its API, Libro, Grove Guide, a Playwright stealth scraper and a GPU-backed ComfyUI box — plus nightly pg_dumpall backups that keep the last good dump when a new one fails.",
+      "Full self-hosted stack on WSL2/Docker running 24/7 behind paisbru.com: nginx, PostgreSQL, MongoDB, MySQL, Redis, a Cloudflare Tunnel with no open host ports, Cloudflare Access on anything private, Uptime Kuma monitoring, Portainer and Adminer. Nineteen containers serving this portfolio and its stats sidecar, Workbench, MakeTabs, the AMD tracker, FIFA Tracker and its API, Libro and a Playwright stealth scraper — plus nightly pg_dumpall backups that keep the last good dump when a new one fails. Image generation (ComfyUI) runs on a separate AMD GPU workstation.",
     categories: ["infra"],
     featured: false,
     tech: ["Docker", "Docker Compose", "nginx", "PostgreSQL", "Cloudflare Tunnel", "Cloudflare Access", "Uptime Kuma", "WSL2"],
