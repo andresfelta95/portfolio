@@ -239,8 +239,8 @@ export const years: [string, string][] = [
   ["2022", "Web first: React, Vue, Angular and Next.js. At NAIT: C#, PHP and embedded C."],
 ];
 
-/** Name and description of any project, open or private. */
-export function project(id: string): { title: string; about: string } {
+/** Any project by its id, open or private. */
+export function project(id: string): OpenProject | PrivateProject {
   const found = openProjects.find((p) => p.id === id) ?? privateProjects.find((p) => p.id === id);
   if (!found) throw new Error(`No project with the id "${id}"`);
   return found;

@@ -17,11 +17,12 @@ export default function Home() {
       <header>
         <div className="in">
           <h1>I build the board, the firmware and the app.</h1>
-          <p>Electronics technologist and full-stack developer in Edmonton, Alberta. Everything on this bench opens a project.</p>
+          <p><span className="role">Electronics technologist and full-stack developer in Edmonton, Alberta. Click anything on the bench to open its project.</span><span className="tap">Tap anything to open its project.</span></p>
         </div>
       </header>
       <main>
         <Workshop />
+        <p className="role-below"><span className="in">Electronics technologist and full-stack developer in Edmonton, Alberta.</span></p>
         <section className="band about">
           <div className="in">
             <h2>Hardware by day, everything else after hours</h2>

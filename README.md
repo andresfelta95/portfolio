@@ -11,15 +11,16 @@ object on it opens a project.
 | File | What it does |
 |---|---|
 | `src/lib/projects.ts` | **All projects.** The scene and both lists are drawn from it |
-| `src/lib/scene.ts` | The objects you can pick, and everything that moves (notes, traffic, rain, lights) |
-| `src/components/Workshop.tsx` | The scene and the bar below it. The only part that needs JavaScript |
+| `src/lib/scene.ts` | Both arrangements of the bench: the objects, their name tags, and everything that moves (notes, traffic, rain, lights) |
+| `src/components/Workshop.tsx` | The scene and the bar below it |
+| `src/components/ProjectPanel.tsx` | The panel that opens when an object is picked |
 | `src/app/page.tsx` | The page |
 | `src/app/globals.css` | All styles, plain CSS |
-| `public/img/city.png` | The scene, 960 × 410 pixels, shown at a whole-number scale |
-| `public/img/mask.png` | Which object each pixel belongs to (see `PART` in `scene.ts`) |
+| `public/img/city.png`, `mask.png` | The wide bench, 960 × 410 pixels, and which object each pixel belongs to (see `PART` in `scene.ts`) |
+| `public/img/city-tall.png`, `mask-tall.png` | The same objects on shelves, 390 × 530 pixels, for phones and other upright screens |
 
 The scene is modelled in 3D, lit and turned into pixels with a tool of my own that
-is not in this repository. A new `city.png` always needs its matching `mask.png`.
+is not in this repository. A new picture always needs its matching mask.
 
 ## Adding or changing a project
 
@@ -28,11 +29,12 @@ is not in this repository. A new `city.png` always needs its matching `mask.png`
   only what may be public: what the project is, how its parts fit together in plain
   words, the tools, the status and a safe picture. No methods, part numbers, figures,
   story or real designs, and no link to the private repository.
-- To put it on the bench too, add a spot in `scene.ts`.
+- To put it on the bench too, add a spot to both arrangements in `scene.ts`.
 
 ## Rules of the page
 
-- Works without JavaScript, except for picking objects.
+- Every object shows its name and fits on the screen; nothing has to be scrolled sideways.
+- Without JavaScript an object jumps to its project further down instead of opening the panel.
 - With "reduce motion" on, the scene stands still.
 - The scene stops drawing while it is off screen.
 
