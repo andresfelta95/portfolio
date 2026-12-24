@@ -140,18 +140,29 @@ header p {
   margin-top: 8px;
   max-width: none;
 }
+/* The workshop: a wide bench, and an upright one for screens held upright. */
 .pan {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.pan::-webkit-scrollbar {
-  display: none;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--void);
 }
 .shop {
   position: relative;
-  width: calc(960px*var(--z));
-  height: calc(410px*var(--z));
-  --z: 1;
+}
+.wide .shop {
+  /* every object fits, from the server to the graphics card */
+  --w: min(1920px,125cqw);
+  width: var(--w);
+  aspect-ratio: 960/410;
+  left: calc(50cqw - var(--w)*.51);
+}
+.tall .shop {
+  width: min(100%,620px);
+  aspect-ratio: 390/530;
+  margin-inline: auto;
+}
+.tall {
+  display: none;
 }
 .shop img,.shop canvas {
   position: absolute;
@@ -164,30 +175,214 @@ header p {
 .shop canvas {
   pointer-events: none;
 }
-.shop button {
+.spot {
   position: absolute;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: #0000;
+}
+.spot:focus-visible {
+  outline-offset: 0;
+}
+/* the name tag of an object: says what it is and that it opens */
+.tagname {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font: 600 14px/1 var(--text),system-ui,sans-serif;
+  padding: 5px 8px;
+  background: #0d0c1ef0;
+  box-shadow: 0 0 0 1px #2fe6e0a0;
+}
+.tagname:after {
+  content: "+";
+  color: var(--cya);
+  font-weight: 600;
+}
+.spot:hover .tagname,.spot:focus-visible .tagname {
+  background: var(--cya);
+  color: #06201f;
+  z-index: 1;
+}
+.spot:hover .tagname:after,.spot:focus-visible .tagname:after {
+  color: inherit;
+}
+.spot:hover,.spot:focus-visible {
+  z-index: 1;
+}
+.role-below,.tap {
+  display: none;
+}
+
+@media(min-width:900px){.wide {
+  margin-top: -24px;
+}
+}@media(min-width:1920px){.wide .shop {
+  left: 0;
+  margin-inline: auto;
+}
+}@media(min-width:2600px){.wide .shop {
+  width: 2880px;
+  left: calc(50cqw - 1440px);
+  margin: 0;
+}
+}
+/* little room between the objects: keep the plus, drop the name */
+@media(max-width:1150px){.wide .tagname>span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+}
+@media(max-width:899px) and (orientation:portrait){.wide,.dock,header .role {
+  display: none;
+}
+.tall {
+  display: block;
+}
+.tap {
+  display: inline;
+}
+nav .in {
+  min-height: 48px;
+}
+header .in {
+  padding-top: 8px;
+}
+header h1 {
+  font-size: 26px;
+}
+header p {
+  font-size: 16px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.tall .tagname {
+  font-size: clamp(10.5px,3cqw,16px);
+  gap: 4px;
+  padding: 3px 5px;
+}
+.role-below {
+  display: block;
+  max-width: none;
+  padding-block: 18px;
+  background: #100f22;
+  border-top: 2px solid var(--mag);
+}
+.role-below .in {
+  display: block;
+}
+}
+@media(max-width:350px){.tall .tagname:after {
+  content: none;
+}
+}
+/* short screens: the height is for the bench, the tags and the panel say the rest */
+@media(max-height:820px) and (orientation:landscape){.dock {
+  display: none;
+}
+}
+/* a project, opened from the bench */
+.panel {
+  width: min(760px,100%);
+  max-width: none;
+  max-height: none;
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  background: var(--plate);
+  box-shadow: 0 0 0 2px var(--mag),0 0 60px #ff3d9a55;
+}
+.panel::backdrop {
+  background: #07060fd9;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+}
+.sheet .bar {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #100f22;
+}
+.sheet .bar .key {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 16px;
+}
+.sheet .bar .key:last-child {
+  margin-left: auto;
+}
+.sheet .body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 28px;
+  display: grid;
+  gap: 16px;
+}
+.sheet .body:focus-visible {
+  outline-offset: -3px;
+}
+.sheet .pic {
+  position: relative;
+}
+.sheet .pic img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  object-position: top;
+}
+.sheet .px img {
+  image-rendering: pixelated;
+  object-position: center;
+}
+.sheet .pic span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--void);
+  font-size: 14px;
+  padding: 4px 10px;
+}
+.sheet h2 {
+  font-size: clamp(26px,5vw,36px);
+}
+.sheet .flow {
+  margin-inline: 0;
+}
+.with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.with button {
+  font: inherit;
+  color: var(--cya);
   background: none;
   border: 0;
   padding: 0;
+  min-height: 28px;
   cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-.shop button:focus-visible {
-  outline-offset: 0;
+html:has(.panel[open]) {
+  overflow: hidden;
 }
-
-@media(min-width:900px){.shop {
-  --z: 2;
+@media(max-width:899px) and (orientation:portrait){.panel {
+  margin-bottom: 0;
 }
-.pan {
-  margin-top: -24px;
 }
-}@media(min-width:1920px){.shop {
-  margin-inline: auto;
-}
-}@media(min-width:2600px){.shop {
-  --z: 3;
-}
-}.dock {
+.dock {
   position: sticky;
   bottom: 0;
   z-index: 2;
