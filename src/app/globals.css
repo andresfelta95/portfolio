@@ -1,345 +1,483 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 :root {
-  --bg: #05060d;
-  --cyan: #22d3ee;
-  --magenta: #ff2d95;
-  --term: #4ade80;
-  --line: #1b2740;
+  color-scheme: dark;
+  --void: #0b0a18;
+  --deck: #15142a;
+  --plate: #1f1e3a;
+  --edge: #3a3868;
+  --ink: #eceaf6;
+  --soft: #b3b1d0;
+  --mag: #ff3d9a;
+  --cya: #2fe6e0;
+  --amb: #ffab3d;
+  --case: #d3c8b0;
+  --case2: #a89c82;
+  --dark: #221f2e;
 }
-
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 72px;
 }
-
 body {
-  background-color: var(--bg);
-  color: #dbe6f4;
-  letter-spacing: -0.01em;
+  margin: 0;
+  background: var(--void);
+  color: var(--ink);
+  font: 17px/1.6 var(--text),system-ui,sans-serif;
+  overflow-x: clip;
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Pixel rendering. Nothing in the art is allowed to interpolate:
-   a sprite scaled 8× must show 8× squares, not a blur.
-   ───────────────────────────────────────────────────────────── */
-.pixelated {
-  image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
+h1,h2,h3,.key,nav b,.pick button {
+  font-family: var(--display),sans-serif;
 }
-svg.crisp,
-.crisp svg,
-.crisp {
-  shape-rendering: crispEdges;
+h1,h2,h3 {
+  font-weight: 600;
+  line-height: 1.08;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -.01em;
 }
-
-/* Bitmap display face needs air between glyphs or it reads as a wall. */
-.font-pixel {
-  letter-spacing: 0.04em;
-  line-height: 1.5;
+h1 {
+  font-size: clamp(34px,3.6vw,48px);
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Neon
-   ───────────────────────────────────────────────────────────── */
-.neon-cyan {
-  text-shadow: 0 0 6px rgba(34, 211, 238, 0.55), 0 0 18px rgba(34, 211, 238, 0.25);
+h2 {
+  font-size: clamp(32px,4vw,50px);
 }
-.neon-magenta {
-  text-shadow: 0 0 6px rgba(255, 45, 149, 0.55), 0 0 18px rgba(255, 45, 149, 0.25);
+h3 {
+  font-size: 24px;
 }
-.neon-term {
-  text-shadow: 0 0 6px rgba(74, 222, 128, 0.5);
+p {
+  margin: 0;
+  max-width: 64ch;
 }
-/* Sprite bloom — the light a lit pixel would spill onto the board. */
-.sprite-glow {
-  filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.35)) drop-shadow(0 0 14px rgba(34, 211, 238, 0.15));
+a {
+  color: inherit;
+  text-underline-offset: 4px;
 }
-.sprite-glow-magenta {
-  filter: drop-shadow(0 0 4px rgba(255, 45, 149, 0.35)) drop-shadow(0 0 14px rgba(255, 45, 149, 0.15));
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Signals travelling a trace. Each animated path carries its own
-   measured length in --flow-len so the dash crosses it exactly once.
-   ───────────────────────────────────────────────────────────── */
-@keyframes trace-flow {
-  from {
-    stroke-dashoffset: var(--flow-len, 1000);
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+.band {
+  padding-block: clamp(52px,7vw,100px);
 }
-.trace-flow {
-  animation: trace-flow var(--flow-dur, 6s) linear infinite;
-  animation-delay: var(--flow-delay, 0s);
+.in {
+  width: min(1240px,100% - 40px);
+  margin-inline: auto;
 }
-
-/* An LED that is actually doing something. */
-@keyframes led {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.2;
-  }
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--void);
+  border-bottom: 2px solid #211f40;
 }
-.led {
-  animation: led 1.6s steps(2, end) infinite;
+nav .in {
+  display: flex;
+  align-items: center;
+  gap: 4px 24px;
+  min-height: 60px;
 }
-
-/* CRT mains hum — a barely-there brightness wobble over the whole page. */
-@keyframes flicker {
-  0%,
-  91%,
-  100% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 0.72;
-  }
-  93% {
-    opacity: 1;
-  }
-  96% {
-    opacity: 0.86;
-  }
-  97% {
-    opacity: 1;
-  }
+nav b {
+  font-size: 21px;
+  font-weight: 700;
+  margin-right: auto;
+  white-space: nowrap;
 }
-.flicker {
-  animation: flicker 7s linear infinite;
+nav a {
+  text-decoration: none;
+  color: var(--soft);
+  padding: 12px 2px;
+  font-size: 16px;
 }
-
-/* The one bright scan bar sweeping the tube. */
-@keyframes scanbar {
-  0% {
-    transform: translateY(-20vh);
-  }
-  100% {
-    transform: translateY(120vh);
-  }
+nav a:hover {
+  color: var(--cya);
 }
-.scanbar {
-  animation: scanbar 9s linear infinite;
+/* keys: a metal cap with a lit edge */
+.key {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 22px;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  color: #fff;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(#c2246f,#8e1450);
+  clip-path: polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  box-shadow: inset 0 2px #ff9ccb,inset 0 -5px #5b0c34,inset 2px 0 #e0478f;
 }
-
-/* Blinking block cursor — the signature terminal element. */
-@keyframes blink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0;
-  }
+.key.dim {
+  background: linear-gradient(#34335c,#22213f);
+  box-shadow: inset 0 2px #6d6ba8,inset 0 -5px #131226,inset 2px 0 #4b4982;
 }
-.cursor {
-  display: inline-block;
-  width: 0.55em;
-  height: 1em;
-  margin-left: 0.15em;
-  background: var(--cyan);
-  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
-  vertical-align: text-bottom;
-  animation: blink 1.1s steps(1) infinite;
+.key:hover {
+  filter: brightness(1.15);
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Entrances. CSS rather than JS: the hero must be readable even if
-   the bundle never arrives, and `both` fill leaves the element in its
-   final state the moment reduced-motion collapses the duration.
-   ───────────────────────────────────────────────────────────── */
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.key:active {
+  padding-top: 4px;
+  box-shadow: inset 0 2px #5b0c34;
 }
-.rise {
-  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: var(--rise-delay, 0s);
+:focus-visible {
+  outline: 3px solid var(--cya);
+  outline-offset: 3px;
 }
-
-@keyframes boot {
-  from {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.boot {
-  animation: boot 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: var(--rise-delay, 0s);
-}
-
-/* Sprites bob by whole pixels so the art never lands off-grid. */
-@keyframes pixel-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-.pixel-bob {
-  animation: pixel-bob 3.2s steps(4, end) infinite;
-  animation-delay: var(--bob-delay, 0s);
-}
-
-/* ─────────────────────────────────────────────────────────────
-   Chromatic-split glitch. Two offset copies of the text are drawn
-   from data-text and jitter on their own clocks.
-   ───────────────────────────────────────────────────────────── */
-.glitch {
+header {
   position: relative;
-  display: inline-block;
-}
-.glitch::before,
-.glitch::after {
-  content: attr(data-text);
-  position: absolute;
-  inset: 0;
+  z-index: 1;
   pointer-events: none;
 }
-.glitch::before {
-  color: var(--cyan);
-  animation: glitch-a 5.5s steps(1) infinite;
+header .in {
+  padding-top: 16px;
 }
-.glitch::after {
-  color: var(--magenta);
-  animation: glitch-b 5.5s steps(1) infinite;
+header p {
+  font-size: 18px;
+  color: #cfcde6;
+  margin-top: 8px;
+  max-width: none;
 }
-@keyframes glitch-a {
-  0%,
-  88%,
-  100% {
-    opacity: 0;
-    transform: none;
-    clip-path: none;
-  }
-  89% {
-    opacity: 0.85;
-    transform: translate(-2px, 1px);
-    clip-path: inset(12% 0 58% 0);
-  }
-  91% {
-    opacity: 0.85;
-    transform: translate(2px, -1px);
-    clip-path: inset(62% 0 18% 0);
-  }
-  93% {
-    opacity: 0.85;
-    transform: translate(-1px, 0);
-    clip-path: inset(38% 0 42% 0);
-  }
+.pan {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-@keyframes glitch-b {
-  0%,
-  88%,
-  100% {
-    opacity: 0;
-    transform: none;
-    clip-path: none;
-  }
-  90% {
-    opacity: 0.75;
-    transform: translate(2px, -1px);
-    clip-path: inset(24% 0 46% 0);
-  }
-  92% {
-    opacity: 0.75;
-    transform: translate(-2px, 1px);
-    clip-path: inset(70% 0 8% 0);
-  }
-  94% {
-    opacity: 0.75;
-    transform: translate(1px, 1px);
-    clip-path: inset(6% 0 76% 0);
-  }
+.pan::-webkit-scrollbar {
+  display: none;
+}
+.shop {
+  position: relative;
+  width: calc(960px*var(--z));
+  height: calc(410px*var(--z));
+  --z: 1;
+}
+.shop img,.shop canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  image-rendering: pixelated;
+}
+.shop canvas {
+  pointer-events: none;
+}
+.shop button {
+  position: absolute;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.shop button:focus-visible {
+  outline-offset: 0;
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Focus, selection, scrollbar
-   ───────────────────────────────────────────────────────────── */
-:focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+@media(min-width:900px){.shop {
+  --z: 2;
 }
-:focus:not(:focus-visible) {
-  outline: none;
+.pan {
+  margin-top: -24px;
+}
+}@media(min-width:1920px){.shop {
+  margin-inline: auto;
+}
+}@media(min-width:2600px){.shop {
+  --z: 3;
+}
+}.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: #100f22;
+  border-top: 2px solid var(--mag);
+  box-shadow: 0 -10px 30px #ff3d9a33;
+}
+.dock .in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  min-height: 92px;
+  padding-block: 12px;
+}
+.dock h2 {
+  font-size: 25px;
+  color: var(--cya);
+}
+.dock p {
+  flex: 1 1 320px;
+  color: #d8d6ec;
+}
+.about {
+  background: var(--deck);
+}
+.about .in {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 28px 64px;
+}
+.about p+p {
+  margin-top: 14px;
+}
+.open {
+  display: grid;
+  gap: clamp(48px,6vw,88px);
+  margin-top: 44px;
+}
+.case {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 24px 56px;
+  align-items: center;
+}
+.case:nth-child(even)>:first-child {
+  order: 2;
+}
+.case p {
+  margin-top: 14px;
+  color: #d8d6ec;
+}
+.case .keys {
+  margin-top: 22px;
+}
+/* a tube set: beige case, dark glass */
+.tube {
+  background: linear-gradient(160deg,#e3d9c3,var(--case) 40%,var(--case2));
+  padding: 18px 18px 34px;
+  border-radius: 14px;
+  position: relative;
+  box-shadow: inset 0 2px #fff6e0,inset 0 -6px #7d735d,0 14px 0 -6px #07060f;
+}
+.tube>div {
+  border-radius: 16px/14px;
+  overflow: hidden;
+  border: 6px solid #1b1a26;
+  background: #07121c;
+  position: relative;
+}
+.tube>div:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg,#0000 0 2px,#00000038 2px 3px);
+  pointer-events: none;
+}
+.tube img {
+  width: 100%;
+}
+.tube:after {
+  content: "";
+  position: absolute;
+  right: 26px;
+  bottom: 13px;
+  width: 22px;
+  height: 7px;
+  background: var(--cya);
+  box-shadow: -34px 0 #d06a2e,-62px 0 #5e5a50,-90px 0 #5e5a50;
+}
+.px img {
+  image-rendering: pixelated;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 14px;
+  line-height: 1;
+  padding: 6px 9px;
+  background: #2b2a50;
+  color: #dcdaf5;
+}
+.tag.live {
+  background: #0d4a4c;
+  color: #a8fffb;
+}
+.tag.lock {
+  background: #4d1636;
+  color: #ffc4e0;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.bay {
+  background: linear-gradient(#17122f,#120e24);
+}
+.bay .lead {
+  color: var(--soft);
+  margin-top: 14px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(min(100%,480px),1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+.grid article {
+  background: var(--plate);
+  clip-path: polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+  padding: 14px 14px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.grid article:target {
+  background: #3b1742;
+}
+.grid .pic {
+  position: relative;
+}
+.grid .pic img {
+  width: 100%;
+  aspect-ratio: 2/1;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.grid .pic span {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background: var(--void);
+  font-size: 14px;
+  padding: 4px 10px;
+  color: #dcdaf5;
+}
+.grid h3,.grid .tags,.grid dl,.grid .go,.grid p,.flow {
+  margin-inline: 10px;
+}
+.grid p.how {
+  color: #c6c4e0;
+  font-size: 16px;
+}
+.flow {
+  list-style: none;
+  padding: 0;
+  margin-block: 2px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+}
+.flow li {
+  background: #0e2b38;
+  color: #c9fffb;
+  font-size: 15px;
+  line-height: 1.2;
+  padding: 9px 12px 9px 24px;
+  margin-right: -6px;
+  clip-path: polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);
+  padding-right: 22px;
+}
+.flow li:first-child {
+  padding-left: 14px;
+  clip-path: polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);
+}
+.flow li:nth-child(even) {
+  background: #12394a;
+}
+.grid dd a {
+  color: var(--cya);
+}
+dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: 16px;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+}
+.go {
+  margin-top: auto;
+}
+.go a {
+  color: var(--cya);
+  padding: 8px 0;
+  display: inline-block;
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.old {
+  background: var(--case);
+  color: var(--dark);
+}
+.old .in {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 28px 64px;
+}
+.old p {
+  color: #46415a;
+}
+.years {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.years li {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 2px 20px;
+  padding: 16px 0;
+  border-top: 2px solid #b3a88e;
+}
+.years b {
+  font: 700 28px/1.1 var(--display),sans-serif;
+  color: #8e1450;
+}
+footer {
+  background: var(--void);
+}
+footer .in {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px 64px;
+  align-items: center;
+}
+footer p {
+  color: var(--soft);
+  margin-top: 14px;
 }
 
-::selection {
-  background: rgba(34, 211, 238, 0.3);
-  color: #ffffff;
+@media(max-width:860px){.about .in,.case,.old .in,footer .in {
+  grid-template-columns: 1fr;
 }
-
-::-webkit-scrollbar {
-  width: 10px;
+.case:nth-child(even)>:first-child {
+  order: 0;
 }
-::-webkit-scrollbar-track {
-  background: #05060d;
+.years li {
+  grid-template-columns: 1fr;
 }
-::-webkit-scrollbar-thumb {
-  background: #1b2740;
-  border: 2px solid #05060d;
+nav .opt {
+  display: none;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #2b3c5e;
 }
-
-/* ─────────────────────────────────────────────────────────────
-   Reduced motion: the art stays, the movement stops.
-   ───────────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .cursor,
-  .led,
-  .flicker,
-  .scanbar,
-  .pixel-bob,
-  .trace-flow,
-  .glitch::before,
-  .glitch::after {
-    animation: none;
-  }
-  .cursor {
-    opacity: 1;
-  }
-  .scanbar {
-    display: none;
-  }
-  .glitch::before,
-  .glitch::after {
-    opacity: 0;
-  }
-  /* Freeze travelling dashes as solid traces rather than stubs. */
-  .trace-flow {
-    stroke-dasharray: none !important;
-    opacity: 0.5;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
+@media(prefers-reduced-motion:reduce){html {
+  scroll-behavior: auto;
 }
-
+}
+.case h3 {
+  font-size: 32px;
+}
+.case .tags {
+  margin-top: 12px;
+}
+.old h2 + p {
+  margin-top: 16px;
+}
+footer .keys {
+  margin: 0;
+}
