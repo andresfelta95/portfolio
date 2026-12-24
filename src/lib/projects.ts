@@ -1,189 +1,247 @@
-export type ProjectCategory = "hardware" | "mobile" | "web" | "infra" | "desktop" | "game";
+// The one place to edit the projects. The workshop scene and both lists are drawn from it.
 
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  categories: ProjectCategory[];
-  featured: boolean;
-  tech: string[];
-  github?: string;
-  githubAlt?: string;
-  live?: string;
-  /** Optional preview image (relative path under /public). */
-  image?: string;
-  /** Optional status label — useful for in-progress work. */
-  status?: "live" | "in-dev" | "pre-production";
-  /** Shown instead of a link when the app is deliberately not public. */
-  privateNote?: string;
-  /** Older coursework: listed compactly under the grid instead of as a card. */
-  earlier?: boolean;
+export interface Picture {
+  src: string;
+  w: number;
+  h: number;
 }
 
-export const projects: Project[] = [
-  {
-    id: "dartboard",
-    title: "Interactive Dartboard System",
-    description:
-      "End-to-end system bridging hardware and software. ESP32 with ultrasonic sensors and a multiplexer detect where darts land, push scores to a database in real time, and a React Native app displays live game state.",
-    categories: ["hardware", "mobile"],
-    featured: true,
-    tech: ["ESP32", "Python", "MicroPython", "Ultrasonic Sensors", "Multiplexer", "React Native", "JavaScript"],
-    github: "https://github.com/andresfelta95/Point-Detector",
-    githubAlt: "https://github.com/andresfelta95/InteractiveDartBoard_MobileApp",
-    status: "live",
-  },
-  {
-    id: "handheld-console",
-    title: "Handheld Emulation Console — CM4 Carrier Board",
-    description:
-      "A landscape handheld for Game Boy, GBA and PS1 built around a custom Raspberry Pi CM4 Lite carrier PCB designed in KiCad 10. An RP2040 co-processor scans the buttons and dual analog sticks and presents a standard USB HID gamepad, so Linux needs no custom driver. Power path is USB-C into a BQ25895 charger feeding two parallel Li-Po cells, each with its own NTC (one read by the charger, one through an ADS1115), a TPS61088-class 5 V boost for the CM4 and a MAX17048 fuel gauge; audio is I²S into a MAX98357A. Board, firmware and the parametric build123d case are three workstreams bound by one interface-control document with owned sections, plus a power budget, bring-up checklist, cost estimate and JLCPCB assembly flow. Runs Batocera on a 4.3\" DSI display.",
-    categories: ["hardware"],
-    featured: false,
-    tech: ["KiCad 10", "Raspberry Pi CM4", "RP2040", "BQ25895", "MAX17048", "I²S Audio", "Device Tree", "build123d", "Batocera"],
-    status: "in-dev",
-  },
-  {
-    id: "return-path",
-    title: "Return Path — A Game That Teaches Real Electronics",
-    description:
-      "Top-down survival-crafting game in Godot 4 where you're trapped inside a thrown-away device and climb out by building real circuits: copper traces are roads, capacitors are skyscrapers, and unpowered regions stay dark until you bring them online. Small circuits are simulated with ngspice on a breadboard bench while the world runs on a DC grid, so an LED without a resistor really does pop. Circuits graduate from loose wires to breadboards to PCBs you lay out yourself and craft into gadgets. The vertical slice — mining and crafting, world circuits, the breadboard bench, the layout bench, grounding against Static Mites and a boss called The Short — is built and heading into playtests. Fun first, maths only for those who go looking.",
-    categories: ["game", "hardware"],
-    featured: false,
-    tech: ["Godot 4", "GDScript", "ngspice", "Circuit Simulation", "Pixel Art", "Retro Creator"],
-    status: "in-dev",
-  },
+/** Code is public: told in full. */
+export interface OpenProject {
+  id: string;
+  title: string;
+  about: string;
+  tools: string[];
+  picture: Picture;
+  alt: string;
+  /** Pixel art: scale it without smoothing. */
+  pixels?: boolean;
+  live?: string;
+  code: { label: string; href: string }[];
+}
+
+/**
+ * Code is private. This repository is public, so only write what may be public:
+ * what it is, how the parts fit together in plain words, tools, status and a safe
+ * picture. No methods, part numbers, figures, story or real designs, and no link
+ * to the private repository.
+ */
+export interface PrivateProject {
+  id: string;
+  title: string;
+  kind: string;
+  status: string;
+  about: string;
+  how: string;
+  flow: string[];
+  tools: string;
+  picture: Picture;
+  /** Says why the picture is not the project itself. */
+  note?: string;
+  live?: string;
+  /** Ids of the projects it works with. */
+  worksWith: string[];
+}
+
+export const openProjects: OpenProject[] = [
   {
     id: "workbench",
-    title: "Workbench — Interactive Electronics Course",
-    description:
-      "Free bilingual (EN/ES) electronics course where every concept ships with an instrument you operate and a consequence you see or hear at the same instant. Circuits are drawn as live SVG components rather than images, so values update as you turn a knob and the prose can highlight the exact part it is talking about. Twelve modules from Ohm's law to PCB design; lessons are Markdown compiled into lazy-loaded modules at build time, and the build fails loudly if the two languages disagree about what exists — a half-translated lesson cannot ship. Angular 22 standalone + signals, zoneless, prerendered to static HTML with no backend at all. MIT for the code, CC BY-SA for the course content.",
-    categories: ["web", "hardware"],
-    featured: false,
-    tech: ["Angular 22", "TypeScript", "Signals", "SSG / Prerender", "SVG Schematics", "Markdown Pipeline", "i18n", "nginx", "Docker"],
+    title: "Workbench",
+    about: "A free electronics course in English and Spanish. Every idea comes with a control you can move and a result you see or hear at once, on the way from Ohm's law to designing your own board. The first lessons are out.",
+    tools: ["Angular", "TypeScript", "SVG"],
+    picture: { src: "/img/workbench.webp", w: 1280, h: 800 },
+    alt: "Workbench home page: every idea comes with a control you can move",
     live: "https://electronics.paisbru.com",
-    status: "live",
-  },
-  {
-    id: "fifa-tracker",
-    title: "FIFA Tracker — World Cup 2026 Album & Live Scores",
-    description:
-      "Web app to track filling the Panini World Cup 2026 sticker album (980 stickers): owned / missing / duplicates, special-colour parallels with rarity, and QR swap-codes compatible with the official app's format (reverse-engineered gzip bitfields). Full accounts — email, Google and Microsoft sign-in, two-factor auth — plus a Community leaderboard with duplicate-swap matching. A live Matches section follows the real tournament: near-real-time scores (openfootball structure + ESPN overlay with graceful fallback), group standings with best-third qualification, a two-sided knockout bracket that advances winners through penalties, and tappable match pages with lineups drawn on a pitch by formation, goal and assist badges, team stats and live play-by-play commentary.",
-    categories: ["web", "infra"],
-    featured: false,
-    tech: ["React", "TypeScript", "Vite", "Tailwind", "Express", "PostgreSQL", "ESPN API", "OAuth 2.0", "TOTP 2FA", "Docker"],
-    live: "https://fifa.paisbru.com",
-    status: "live",
+    code: [{ label: "Code", href: "https://github.com/andresfelta95/workbench-electronics" }],
   },
   {
     id: "maketabs",
     title: "MakeTabs",
-    description:
-      "Turn any Spotify track into guitar tabs and 16-bit chiptunes. Songsterr-first pipeline pulls official human-transcribed tabs, with an ML fallback (Demucs + basic-pitch) for songs it doesn't have. The chiptune engine quantizes the transcription onto a beat grid and rebuilds it as melody / harmony / bass voices — with opt-in solo and drum channels — played on a Web Audio synth; a dual on-page player A/Bs the in-browser oscillator mix against a FluidSynth backend render. Wrapped in a backstage amp-rig design system with a browsable tab and 16-bit library, filters and personal folders.",
-    categories: ["web", "infra"],
-    featured: false,
-    tech: ["Python", "FastAPI", "React", "TypeScript", "Songsterr API", "FluidSynth", "Demucs", "basic-pitch", "Web Audio API", "PostgreSQL"],
-    github: "https://github.com/andresfelta95/MakeTabs",
+    about: "Guitar tabs for any song. It separates the guitar from the recording, writes down what it plays, and a pixel guitarist plays along with the tab.",
+    tools: ["React", "FastAPI", "Demucs", "PostgreSQL"],
+    picture: { src: "/img/tabs.webp", w: 1280, h: 800 },
+    alt: "MakeTabs home page: a guitarist in a brick rehearsal room",
     live: "https://tabs.paisbru.com",
-    status: "live",
+    code: [{ label: "Code", href: "https://github.com/andresfelta95/MakeTabs" }],
+  },
+  {
+    id: "amd",
+    title: "AMD Price Tracker",
+    about: "Follows Canadian prices for AMD processors, graphics cards and motherboards. It keeps the full history and sends an alert by email or Telegram when a part drops below your price.",
+    tools: ["Next.js", "TypeScript", "PostgreSQL"],
+    picture: { src: "/img/amd.webp", w: 1280, h: 800 },
+    alt: "The tracker's list of processors with Canadian prices",
+    live: "https://amd.paisbru.com",
+    code: [{ label: "Code", href: "https://github.com/andresfelta95/amd-price-tracker" }],
+  },
+  {
+    id: "dartboard",
+    title: "Interactive Dartboard",
+    about: "A real dartboard that keeps score. Ultrasonic sensors on an ESP32 work out where each dart landed, and a phone app shows the game as it's played.",
+    tools: ["ESP32", "MicroPython", "React Native"],
+    picture: { src: "/img/b-darts.png", w: 640, h: 400 },
+    alt: "The dartboard from the workshop picture, in a ring of pink light",
+    pixels: true,
+    code: [{ label: "Firmware", href: "https://github.com/andresfelta95/Point-Detector" }, { label: "Phone app", href: "https://github.com/andresfelta95/InteractiveDartBoard_MobileApp" }],
+  },
+  {
+    id: "nanny",
+    title: "ComputerUseNanny and chip drivers",
+    about: "My own small board that notices when you sit at the desk and shows your screen time with lights and a tiny display. The drivers under it are written from the datasheets.",
+    tools: ["ATmega328P", "C", "PCB design", "I²C"],
+    picture: { src: "/img/b-board.png", w: 640, h: 400 },
+    alt: "The circuit board from the workshop picture under the robot arm",
+    pixels: true,
+    code: [{ label: "Board", href: "https://github.com/andresfelta95/ComputerUseNanny" }, { label: "Chip drivers", href: "https://github.com/andresfelta95/ATmega328pDemos" }, { label: "ESP32 tests", href: "https://github.com/andresfelta95/ESP32_MicroPython_Demos" }],
+  },
+  {
+    id: "server",
+    title: "Home server",
+    about: "One machine that runs all of my sites around the clock, with no open ports, a login in front of anything private, monitoring and nightly backups.",
+    tools: ["Docker", "nginx", "PostgreSQL", "Cloudflare Tunnel"],
+    picture: { src: "/img/b-server.png", w: 640, h: 400 },
+    alt: "The server from the workshop picture with its cyan light bars",
+    pixels: true,
+    code: [{ label: "This site's code", href: "https://github.com/andresfelta95/portfolio" }],
+  },
+];
+
+export const privateProjects: PrivateProject[] = [
+  {
+    id: "console",
+    title: "Handheld console",
+    kind: "Hardware",
+    status: "In progress",
+    about: "A portable game console I'm designing from scratch: the circuit board, the firmware and the case.",
+    how: "The board, the firmware and the case are built side by side. One shared document says how they must meet, so a change in one never surprises the others.",
+    flow: ["Circuit board", "Firmware", "Linux", "Printed case"],
+    tools: "KiCad, SolidWorks, C, Python, Linux",
+    picture: { src: "/img/p-console.png", w: 960, h: 480 },
+    note: "Stand-in from my bench",
+    worksWith: [],
+  },
+  {
+    id: "returnpath",
+    title: "Return Path",
+    kind: "Game",
+    status: "In development",
+    about: "A survival and crafting game where you learn electronics by building things that work.",
+    how: "A circuit simulator runs under the game world, so what you build behaves like the real thing. The art comes out of my own drawing tool.",
+    flow: ["What you build", "Circuit simulator", "Game world"],
+    tools: "Godot 4, GDScript, C++, Python",
+    picture: { src: "/img/p-returnpath.png", w: 960, h: 480 },
+    note: "Blurred on purpose",
+    worksWith: ["retro"],
+  },
+  {
+    id: "8bitify",
+    title: "8bitify",
+    kind: "Web app",
+    status: "Live",
+    about: "Turns a song into an 8-bit version with a part for each instrument, and an editor to change it by hand.",
+    how: "The heavy listening happens on a graphics card at home. The browser gets only the notes, makes the sound itself and moves the band on stage in time.",
+    flow: ["Song", "Notes per instrument", "Editor", "Band on stage"],
+    tools: "React, TypeScript, FastAPI, PyTorch, PostgreSQL",
+    picture: { src: "/img/8bitify.webp", w: 960, h: 600 },
+    live: "https://8bitify.paisbru.com",
+    worksWith: ["pixelkit", "maketabs"],
+  },
+  {
+    id: "fifa",
+    title: "FIFA Tracker",
+    kind: "Web app",
+    status: "Live",
+    about: "Keeps track of a 2026 World Cup sticker album: what you have, what's missing and what you can swap.",
+    how: "Each person's album is saved in their account. The tournament's results come from outside sources and sit next to the album.",
+    flow: ["Your album", "Account", "Swaps and results"],
+    tools: "React, TypeScript, Express, PostgreSQL",
+    picture: { src: "/img/b-ball.png", w: 640, h: 400 },
+    live: "https://fifa.paisbru.com",
+    worksWith: ["server"],
+  },
+  {
+    id: "retro",
+    title: "Retro Creator",
+    kind: "Desktop app",
+    status: "In development",
+    about: "A desktop helper for pixel artists. It plans palettes, poses and tiles, and reviews your sprites.",
+    how: "It sits between an idea and the drawing program. AI models help with the planning and the drafts, and the result opens in the art editor or the game engine.",
+    flow: ["Idea", "Plan and drafts", "Art editor", "Game engine"],
+    tools: "Electron, React, TypeScript, Claude API, ComfyUI",
+    picture: { src: "/img/b-crt.png", w: 640, h: 400 },
+    worksWith: ["returnpath", "boulevard"],
+  },
+  {
+    id: "boulevard",
+    title: "Boulevard of Broken Pixels",
+    kind: "Game",
+    status: "Playable prototype",
+    about: "A side-scrolling beat-'em-up with a punk-rock spirit, where each level is built around a song.",
+    how: "Two of my other projects feed it: the art goes through Retro Creator and the music began as notes from MakeTabs. The game plays those notes with its own synth.",
+    flow: ["Art and notes", "Game engine", "Built-in synth"],
+    tools: "Godot 4, GDScript",
+    picture: { src: "/img/b-sign.png", w: 640, h: 400 },
+    worksWith: ["retro", "maketabs"],
   },
   {
     id: "libro",
-    title: "Libro — Household Finance & Debt Planner",
-    description:
-      "Self-hosted spending tracker and debt payoff planner for one household. Imports CSV/OFX/QFX bank statements with per-account column mapping and hash-based dedupe (re-importing overlapping statements never duplicates, and every import can be undone), then auto-categorizes with a rules engine plus an optional Claude pass for the long tail. The core is a pure-TypeScript, unit-tested debt engine: monthly compounding, statement-style minimums, avalanche / snowball / custom orderings, payment rollover and lump sums — the dashboard counts down to the debt-free date. Spending analytics surface trends, merchants and a recurring-charge radar, and route the monthly surplus into the payoff plan. Money is integer cents everywhere. Design language: a modernized cheque register.",
-    categories: ["web", "infra"],
-    featured: false,
-    tech: ["Next.js 14", "TypeScript", "PostgreSQL", "Tailwind", "Anthropic SDK", "Cloudflare Access", "Docker"],
-    status: "live",
-    privateNote: "private — financial data, behind Cloudflare Access",
+    title: "Libro",
+    kind: "Web app",
+    status: "In use, for my home only",
+    about: "A budget book for one home. It shows where the money goes and helps plan ahead.",
+    how: "Statements go in, get sorted, and feed the plan. It holds real money data, so it stays on my own server behind a login and is never open to the public.",
+    flow: ["Statements", "Sorted spending", "Plan"],
+    tools: "Next.js, TypeScript, PostgreSQL",
+    picture: { src: "/img/b-vault.png", w: 640, h: 400 },
+    worksWith: ["server"],
   },
   {
-    id: "retro-creator",
-    title: "Retro Creator",
-    description:
-      "Desktop companion for LibreSprite / Aseprite that does the thinking work around the drawing. Claude-backed tools design palettes, critique sprites with vision, plan tilesets with 16-tile wang / 47-tile blob autotiling specs, and write frame-by-frame animation briefs. A local ComfyUI pipeline on an AMD GPU (ROCm) handles concept art, key-pose sets and a drag-the-skeleton Pose Editor (OpenPose ControlNet + IPAdapter keep the character's identity), style transfer, Claude-planned in-between frames, trained style LoRAs and seamless tiles; the Pixel Refinery cleans output into crisp, palette-locked pixel art. Exports real .aseprite files with tagged frames, Tiled .tsx and Godot 4 SpriteFrames bundles. It produced every sprite in the beat-'em-up below. The API key never leaves Electron's main process.",
-    categories: ["desktop", "infra"],
-    featured: false,
-    tech: ["Electron", "React", "TypeScript", "Anthropic SDK", "ComfyUI", "SDXL", "ControlNet", "IPAdapter", "LoRA Training", "ROCm", "sharp"],
-    github: "https://github.com/andresfelta95/retro-creator",
-    status: "in-dev",
-  },
-  {
-    id: "grove-guide",
+    id: "grove",
     title: "Grove Guide",
-    description:
-      "A curated local guide to the businesses of Spruce Grove and the tri-region: original photography and written profiles on top of a complete directory, with local deals. API-first — every read goes through a versioned data/meta envelope, so the planned Expo app is a client rather than a rewrite. Postgres full-text search with trigram typo tolerance, business pages statically rendered with hourly ISR behind Cloudflare because the whole thing runs on a residential uplink, and a database CHECK constraint that makes it impossible to publish a story without a signed photo release.",
-    categories: ["web", "infra"],
-    featured: false,
-    tech: ["Next.js 15", "React 19", "TypeScript", "Drizzle", "PostgreSQL FTS", "Tailwind v4", "Cloudflare R2", "Docker"],
-    status: "in-dev",
+    kind: "Web app",
+    status: "Early development",
+    about: "A guide to the local businesses of Spruce Grove, with photos and short profiles.",
+    how: "The website reads everything through one interface, so a phone app can use the same data later without starting over.",
+    flow: ["Directory", "One interface", "Website", "Phone app, later"],
+    tools: "Next.js, TypeScript, PostgreSQL, Drizzle",
+    picture: { src: "/img/b-map.png", w: 640, h: 400 },
+    worksWith: ["server"],
   },
   {
-    id: "greenday-game",
-    title: "Boulevard of Broken Pixels",
-    description:
-      "Non-commercial 16-bit side-scrolling beat-'em-up in Godot 4 with a punk-rock cast, where every level is a song. Playable prototype: two full levels with enemy waves, pickups, a boss and progress-gated level select, three unlockable band characters, and combo, charge and stage-dive attacks. There are no audio files — the chiptune arrangements come out of MakeTabs as note data and play on a live in-engine synth ported from MakeTabs' browser player, drums included. Every sprite, portrait and background was redrawn in a detail pass through Retro Creator's pipeline. A headless bot and GDScript unit tests keep levels beatable.",
-    categories: ["game"],
-    featured: false,
-    tech: ["Godot 4", "GDScript", "Pixel Art", "Audio Synthesis", "MakeTabs", "Retro Creator", "Headless Testing"],
-    github: "https://github.com/andresfelta95/greenday-game",
-    image: "/pixel/greenday-stage.jpg",
-    status: "in-dev",
+    id: "pixelkit",
+    title: "pixelkit",
+    kind: "Art library",
+    status: "In use",
+    about: "My own library of pixel art, animated scenes and buttons, so my apps share one style.",
+    how: "Characters and objects are built in 3D, lit, and turned into pixels. Each app takes a fixed version, so an update never changes an app by surprise.",
+    flow: ["3D models", "Pixel art", "Library", "Apps"],
+    tools: "TypeScript, React, C++",
+    picture: { src: "/img/b-scope.png", w: 640, h: 400 },
+    worksWith: ["8bitify", "maketabs"],
   },
   {
-    id: "amd-tracker",
-    title: "AMD Price Tracker CA",
-    description:
-      "Tracks Canadian CAD prices on AMD CPUs, GPUs and AM4 / AM5 motherboards across retailers — Newegg and Canada Computers via axios/cheerio, Amazon.ca through a Playwright stealth microservice with a vision fallback for pages the parsers can't read, and exact-model matching rules so similar SKUs never share a price. Full price history in PostgreSQL with interactive charts and GPU AIB variants. User accounts with email verification drive price alerts that actually fire: after every scheduled scrape, the cheapest fresh, in-stock price is checked against each target and delivered by email or Telegram, at most once a day, with failed deliveries retried. Retired parts get a Discontinued badge instead of a stale price. Presented as a silicon telemetry console.",
-    categories: ["web", "infra"],
-    featured: false,
-    tech: ["Next.js", "TypeScript", "PostgreSQL", "Docker", "Playwright", "Web Scraping", "Telegram Bot API", "Resend", "Tailwind CSS"],
-    github: "https://github.com/andresfelta95/amd-price-tracker",
-    live: "https://amd.paisbru.com",
-    status: "live",
-  },
-  {
-    id: "computer-nanny",
-    title: "ComputerUseNanny",
-    description:
-      "Custom PCB built around ATmega328p. A VL53L1X laser distance sensor detects proximity, driving an 8-LED strip and a 128×32 OLED display to give visual feedback about computer usage time.",
-    categories: ["hardware"],
-    featured: false,
-    tech: ["ATmega328p", "C", "PCB Design", "VL53L1X", "OLED Display", "LED Strip"],
-    github: "https://github.com/andresfelta95/ComputerUseNanny",
-  },
-  {
-    id: "pokedex",
-    title: "MyPokeDex",
-    description:
-      "Mobile Pokédex app built with React Native. Fetches Pokémon data from PokéAPI and presents it with a clean browsable interface.",
-    categories: ["mobile"],
-    featured: false,
-    tech: ["React Native", "JavaScript", "PokéAPI", "Expo"],
-    github: "https://github.com/andresfelta95/MyPokeDex",
-    earlier: true,
-  },
-  {
-    id: "shop-admin",
-    title: "Shop Admin Dashboard",
-    description:
-      "Admin dashboard for managing an e-commerce platform. Allows updating product information through a clean Next.js interface.",
-    categories: ["web"],
-    featured: false,
-    tech: ["Next.js", "Tailwind CSS", "JavaScript"],
-    github: "https://github.com/andresfelta95/Next-App-Shop-Admin",
-    earlier: true,
-  },
-  {
-    id: "server-infra",
-    title: "Personal Server Infrastructure",
-    description:
-      "Full self-hosted stack on WSL2/Docker running 24/7 behind paisbru.com: nginx, PostgreSQL, MongoDB, MySQL, Redis, a Cloudflare Tunnel with no open host ports, Cloudflare Access on anything private, Uptime Kuma monitoring, Portainer and Adminer. Nineteen containers serving this portfolio and its stats sidecar, Workbench, MakeTabs, the AMD tracker, FIFA Tracker and its API, Libro and a Playwright stealth scraper — plus nightly pg_dumpall backups that keep the last good dump when a new one fails. Image generation (ComfyUI) runs on a separate AMD GPU workstation.",
-    categories: ["infra"],
-    featured: false,
-    tech: ["Docker", "Docker Compose", "nginx", "PostgreSQL", "Cloudflare Tunnel", "Cloudflare Access", "Uptime Kuma", "WSL2"],
-    github: "https://github.com/andresfelta95",
-    status: "live",
+    id: "scraper",
+    title: "Price scraper",
+    kind: "Service",
+    status: "In use",
+    about: "The quiet half of the AMD Price Tracker: it looks up what a part costs in Canadian shops today.",
+    how: "The tracker asks for one product at a time. The scraper looks it up, checks that it's the right one and sends back a price for the history and the alerts.",
+    flow: ["Tracker asks", "Shops checked", "Price back", "History and alerts"],
+    tools: "Node.js, Playwright, Claude API, Docker",
+    picture: { src: "/img/b-server.png", w: 640, h: 400 },
+    worksWith: ["amd", "server"],
   },
 ];
+
+export const years: [string, string][] = [
+  ["2026", "Docker and Java practice, then most of the projects on this page."],
+  ["2023", "The dartboard, ComputerUseNanny and the chip drivers. First apps in React Native, and a first look at C++."],
+  ["2022", "Web first: React, Vue, Angular and Next.js. At NAIT: C#, PHP and embedded C."],
+];
+
+/** Name and description of any project, open or private. */
+export function project(id: string): { title: string; about: string } {
+  const found = openProjects.find((p) => p.id === id) ?? privateProjects.find((p) => p.id === id);
+  if (!found) throw new Error(`No project with the id "${id}"`);
+  return found;
+}
