@@ -136,6 +136,7 @@ export default function Home() {
             <a className="key dim" href="https://github.com/andresfelta95">GitHub</a>
             <a className="key dim" href="https://www.linkedin.com/in/andres-tangarife-267737126/">LinkedIn</a>
           </div>
+          <p className="legal">© 2027 Andres Tangarife</p>
         </div>
       </footer>
     </>

@@ -676,3 +676,7 @@ nav .opt {
 footer .keys {
   margin: 0;
 }
+footer .legal {
+  grid-column: 1/-1;
+  margin-top: 0;
+}
